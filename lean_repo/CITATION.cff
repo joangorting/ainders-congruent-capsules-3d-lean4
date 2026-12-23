@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "Certified RP^2 Harmonic-SDP Upper Bounds for Freely Rotating (Congruent) Three-Dimensional Spherocylinder Packings, Formally Verified in Lean 4"
+message: "If you use this software or formalization, please cite it as below."
+type: software
+authors:
+  - family-names: "Houlberg"
+    given-names: "Anders"
+    orcid: "https://orcid.org/0009-0001-5943-3957"
+version: "1.0.0-rc1"
+date-released: "2026-12-23"
+license: "CC-BY-NC-SA-4.0"

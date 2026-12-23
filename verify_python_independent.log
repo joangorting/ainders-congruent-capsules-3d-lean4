@@ -1,0 +1,21 @@
+=== INDEPENDENT ZERO-DEPENDENCY EXACT-Q VERIFIER (9 certs) ===
+File: cert_a1_10_L1D5.json
+  PASS: alpha=1/10 L=1 D=5 r_a=5/3 | B9=820719242/10^9 (0.820719242) | blks=56 | min_dd=1.000000 | resid=0 (EXACT)
+File: cert_a1_10_L2D5.json
+  PASS: alpha=1/10 L=2 D=5 r_a=3/2 | B9=815041565/10^9 (0.815041565) | blks=62 | min_dd=1.000000 | resid=0 (EXACT)
+File: cert_a1_2_L1D5.json
+  PASS: alpha=1/2 L=1 D=5 r_a=3/2 | B9=865557670/10^9 (0.865557670) | blks=56 | min_dd=1.000000 | resid=0 (EXACT)
+File: cert_a1_2_L2D5.json
+  PASS: alpha=1/2 L=2 D=5 r_a=3/2 | B9=857407338/10^9 (0.857407338) | blks=62 | min_dd=1.000000 | resid=0 (EXACT)
+File: cert_a1_4_L1D5.json
+  PASS: alpha=1/4 L=1 D=5 r_a=3/2 | B9=840771996/10^9 (0.840771996) | blks=56 | min_dd=1.000000 | resid=0 (EXACT)
+File: cert_a1_4_L2D5.json
+  PASS: alpha=1/4 L=2 D=5 r_a=3/2 | B9=827274722/10^9 (0.827274722) | blks=62 | min_dd=1.000000 | resid=0 (EXACT)
+File: cert_a1_5_L1D5.json
+  PASS: alpha=1/5 L=1 D=5 r_a=3/2 | B9=839023188/10^9 (0.839023188) | blks=56 | min_dd=1.000000 | resid=0 (EXACT)
+File: cert_a1_L2D5.json
+  PASS: alpha=1 L=2 D=5 r_a=3/2 | B9=906782621/10^9 (0.906782621) | blks=62 | min_dd=1.000000 | resid=0 (EXACT)
+File: cert_a3_4_L2D5.json
+  PASS: alpha=3/4 L=2 D=5 r_a=3/2 | B9=886740869/10^9 (0.886740869) | blks=62 | min_dd=0.999999 | resid=0 (EXACT)
+  NEGATIVE CONTROLS: 6/6 attacks REJECTED!
+=== ALL INDEPENDENT EXACT-Q CHECKS PASSED ===

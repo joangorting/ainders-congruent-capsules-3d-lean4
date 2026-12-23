@@ -1,0 +1,28 @@
+name = "congruent_capsules_3d_packing"
+version = "0.1.0"
+description = "Lean 4 formalization proving certified packing density upper bounds for freely rotating (congruent) 3D spherocylinders (capsules)"
+license = "CC-BY-NC-SA-4.0"
+keywords = ["math", "packing", "spherocylinder", "capsule", "cohn-elkies", "geometry"]
+defaultTargets = ["CongruentCapsules", "Solution"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "CongruentCapsules"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

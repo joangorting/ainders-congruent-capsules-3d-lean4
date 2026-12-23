@@ -1,0 +1,14 @@
+.lake/
+*.olean
+*.ilean
+*.trace
+__pycache__/
+*.pyc
+verify_cpp
+verify_cpp_clang
+verify_cpp_gcc
+verify_cpp_asan
+.DS_Store
+paper/*.aux
+paper/*.log
+paper/*.out

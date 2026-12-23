@@ -1,0 +1,35 @@
+=== EXACT C++17 VERIFIER: CONGRUENT 3D CAPSULES (9 certificates) ===
+PASS cert_a1_10_L1D5.json alpha=1/10 L=1 D=5 r_a=5/3 bound=820719242/10^9 blocks=56 min_dd=0.999999872 residual=0 digest=0xbbe0c5c3721123d9
+PASS cert_a1_10_L2D5.json alpha=1/10 L=2 D=5 r_a=3/2 bound=815041565/10^9 blocks=62 min_dd=0.999999877 residual=0 digest=0x199b5be5df945245
+PASS cert_a1_2_L1D5.json alpha=1/2 L=1 D=5 r_a=3/2 bound=865557670/10^9 blocks=56 min_dd=0.999999678 residual=0 digest=0x9fb695d882a66c0b
+PASS cert_a1_2_L2D5.json alpha=1/2 L=2 D=5 r_a=3/2 bound=857407338/10^9 blocks=62 min_dd=0.999999726 residual=0 digest=0x774529a6ee8000ff
+PASS cert_a1_4_L1D5.json alpha=1/4 L=1 D=5 r_a=3/2 bound=840771996/10^9 blocks=56 min_dd=0.999999825 residual=0 digest=0x57d229515823cad5
+PASS cert_a1_4_L2D5.json alpha=1/4 L=2 D=5 r_a=3/2 bound=827274722/10^9 blocks=62 min_dd=0.999999785 residual=0 digest=0x923b27a98627e595
+PASS cert_a1_5_L1D5.json alpha=1/5 L=1 D=5 r_a=3/2 bound=839023188/10^9 blocks=56 min_dd=0.999999811 residual=0 digest=0x83c7293599f19783
+PASS cert_a1_L2D5.json alpha=1 L=2 D=5 r_a=3/2 bound=906782621/10^9 blocks=62 min_dd=0.999999635 residual=0 digest=0xf71b76f0a1008de5
+PASS cert_a3_4_L2D5.json alpha=3/4 L=2 D=5 r_a=3/2 bound=886740869/10^9 blocks=62 min_dd=0.999999220 residual=0 digest=0xe65b89132871618a
+--- negative controls on cert_a1_10_L1D5.json ---
+  REJECTED corrupt_c_mono_q (Fourier_m0: polynomial identity mismatch)
+  REJECTED halve_c_mono_q_break_DC (DC condition: A^(0)_(0,0)(0) = 1/2 < 1)
+  REJECTED corrupt_W_Fourier_m0 (Fourier_m0: polynomial identity mismatch)
+  REJECTED corrupt_W_Fourier_top_channel (Fourier_m2: polynomial identity mismatch)
+  REJECTED corrupt_W_chart1 (chart1: polynomial residual nonzero (1 terms))
+  REJECTED corrupt_W_chart2 (chart2: polynomial residual nonzero (1 terms))
+  REJECTED corrupt_W_chart3 (chart3: polynomial residual nonzero (1 terms))
+  REJECTED negate_W_diagonal (chart2/c2_1_p0: non-positive diagonal residual)
+  REJECTED zero_D_G (chart1/c1_1_u0_p: D_G <= 0)
+  REJECTED negate_D_G (Fourier_m1/G0: D_G <= 0)
+  REJECTED zero_S (chart2/c2_1_p0: S <= 0)
+  REJECTED negate_S (chart3/c3_1_p: S <= 0)
+  REJECTED break_W_symmetry (chart1/c1_1_u0_p: W not symmetric)
+  REJECTED corrupt_R_diagonal (chart3/c3_1_p: non-positive diagonal residual)
+  REJECTED zero_R (chart2/c2_1_p0: diagonal dominance failed)
+  REJECTED corrupt_a (a != r_a^2)
+  REJECTED negate_alpha (alpha <= 0)
+  REJECTED shift_alpha (chart2: polynomial residual nonzero (180 terms))
+  REJECTED negate_r_a (r_a <= 0)
+  REJECTED permute_basis (basis mismatch)
+  REJECTED truncate_c_mono_q (c_mono_q length mismatch)
+  REJECTED drop_chart3_block (chart3: block count mismatch)
+  REJECTED tighten_bound_by_1e-9 (820719241/10^9 is not certified)
+ALL 9 CERTIFICATES VERIFIED; 23/23 NEGATIVE CONTROLS REJECTED; combined_digest=0xa67a29f97018db2f

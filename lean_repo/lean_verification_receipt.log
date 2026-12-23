@@ -1,0 +1,114 @@
+=== DK13 PURE LEAN 4 (v4.36.0 + Mathlib) UNINTERRUPTED VERIFICATION RECEIPT ===
+=== RECEIPT_START_UTC: 2026-12-23T15:03:51Z ===
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+=== STEP 1: lake --wfail build CongruentCapsules Solution ===
+STEP1_START_UTC: 2026-12-23T15:03:51Z
+✔ [6554/6563] Built CongruentCapsules.CertThreeQuarters (78s)
+✔ [6556/6563] Built CongruentCapsules.Main (1.6s)
+✔ [6558/6563] Built CongruentCapsules (1.6s)
+✔ [6561/6563] Built Solution (1.7s)
+Build completed successfully (6563 jobs).
+       88.92 real        82.36 user         6.46 sys
+          8878030848  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1086972  page reclaims
+                 259  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                3774  voluntary context switches
+               41317  involuntary context switches
+         24746811485  instructions retired
+         12189189385  cycles elapsed
+           205010640  peak memory footprint
+BUILD_EXIT=0
+STEP1_END_UTC: 2026-12-23T15:05:20Z
+
+=== STEP 2: OLEAN SHA-256 MANIFEST (BOUND TO THIS BUILD) ===
+bfd9b324d76a316f7033d45b1657add82aff97accf18e70a1267ec5208f71718  .lake/build/lib/lean/CongruentCapsules/CertHalf.olean
+79147f7fa9b2d7ecbf8fa361093eafe51bb9dfc6a5ce0d9b483fe2f6e4cc1d2d  .lake/build/lib/lean/CongruentCapsules/CertOne.olean
+0606aa6018fa1af894c4acda90de9ce945a98f465ffa5b0b597f35a8e2e7ab08  .lake/build/lib/lean/CongruentCapsules/CertQuarter.olean
+38e832b3a71c0ae2870710b880bc668b4af686c643ca7dcf17043f527263bcf9  .lake/build/lib/lean/CongruentCapsules/CertTenth.olean
+646676b89ad0b4715aa419fca54f753aae76b3d36e5aa6604cc01c638d904bff  .lake/build/lib/lean/CongruentCapsules/CertThreeQuarters.olean
+526deba084741f4166243f4b0bc1aef2806a103412f2ee7bdfd27898a69033b5  .lake/build/lib/lean/CongruentCapsules/CertVerify.olean
+5f96c2217089cf96562518cb1f5dd75e5c659955ff76aa2b76a2543a7e3f469a  .lake/build/lib/lean/CongruentCapsules/CholeskyNat.olean
+4b947981bfbdafcbbd4b093bd74f67a08eeb7a2fec5f3781f10c93072c82a37c  .lake/build/lib/lean/CongruentCapsules/CongruentCohnElkies.olean
+5bce4e4a1e4f4bc3960aaff984b0c1f4f514b2d420b1ea2007ced14778075a1e  .lake/build/lib/lean/CongruentCapsules/Defs.olean
+bb5c8f1b82904edde9e91314b24b63e056ce8bdbf47f56fb1c88edd244cc0736  .lake/build/lib/lean/CongruentCapsules/Geometry.olean
+0ff42eafa294d18ddef543d3680c03b62a44178cd869d7a2745894d267a45b81  .lake/build/lib/lean/CongruentCapsules/HermiteFourier.olean
+0adfca666c34d4b87fd287319c1a45501da7190189c485ded0bfcc54597e2a20  .lake/build/lib/lean/CongruentCapsules/KernelFourier.olean
+b1ea9a9f1949d349d5e67495831be3322891e9e5b4931589a4241170c08bf729  .lake/build/lib/lean/CongruentCapsules/Main.olean
+93ce12fecfc0b183a0680b111b6469a90af319ec454305d14efde4506464d3d4  .lake/build/lib/lean/CongruentCapsules/PackingBound.olean
+2f78b970820951097d2ca11f60a2d87759de804955020b51bd00fb606a9d73ce  .lake/build/lib/lean/CongruentCapsules/Poly4SNat.olean
+94651718abc8565ab183e039bf5c7838c907c5b7317e5265ce9b8d659812c46a  .lake/build/lib/lean/Solution.olean
+
+=== STEP 3: AXIOM AUDIT (lake env lean AxiomAudit.lean) ===
+STEP3_START_UTC: 2026-12-23T15:05:20Z
+'CongruentCapsules.deltaCong_le_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CongruentCapsules.upper_bound_tenth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CongruentCapsules.upper_bound_quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CongruentCapsules.upper_bound_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CongruentCapsules.upper_bound_three_quarters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CongruentCapsules.upper_bound_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+AXIOM_EXIT=0
+STEP3_END_UTC: 2026-12-23T15:05:25Z
+
+=== STEP 4: STATIC + AXIOM GATES (python3 -O audit_lean_gates.py) ===
+STEP4_START_UTC: 2026-12-23T15:05:25Z
+STATIC_AND_AXIOM_LEAN_GATES=PASS (17 files checked, 0 sorry/admit/native_decide/custom-axioms/skipKernelTC, Challenge==Defs==Main verbatim, standard axioms only)
+GATES_EXIT=0
+STEP4_END_UTC: 2026-12-23T15:05:31Z
+
+=== STEP 5: TAMPER REJECTION SUITE (python3 -O test_lean_tamper.py) ===
+STEP5_START_UTC: 2026-12-23T15:05:31Z
+LEAN_TAMPER_TESTS=PASS (2/2 positive controls accepted, 12/12 negative controls rejected by kernel decide +kernel)
+TAMPER_EXIT=0
+STEP5_END_UTC: 2026-12-23T15:05:36Z
+
+=== STEP 6: FRESH INDEPENDENT KERNEL REPLAY (lake env leanchecker --fresh Solution) ===
+STEP6_START_UTC: 2026-12-23T15:05:36Z
+      742.39 real       651.64 user        12.94 sys
+         10194960384  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              700509  page reclaims
+                 206  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  52  voluntary context switches
+               98907  involuntary context switches
+          3442845304  instructions retired
+          1588876826  cycles elapsed
+           129217800  peak memory footprint
+LEANCHECKER_EXIT=0
+STEP6_END_UTC: 2026-12-23T15:17:58Z
+
+=== STEP 7: POST-REPLAY OLEAN SHA-256 CHECK ===
+bfd9b324d76a316f7033d45b1657add82aff97accf18e70a1267ec5208f71718  .lake/build/lib/lean/CongruentCapsules/CertHalf.olean
+79147f7fa9b2d7ecbf8fa361093eafe51bb9dfc6a5ce0d9b483fe2f6e4cc1d2d  .lake/build/lib/lean/CongruentCapsules/CertOne.olean
+0606aa6018fa1af894c4acda90de9ce945a98f465ffa5b0b597f35a8e2e7ab08  .lake/build/lib/lean/CongruentCapsules/CertQuarter.olean
+38e832b3a71c0ae2870710b880bc668b4af686c643ca7dcf17043f527263bcf9  .lake/build/lib/lean/CongruentCapsules/CertTenth.olean
+646676b89ad0b4715aa419fca54f753aae76b3d36e5aa6604cc01c638d904bff  .lake/build/lib/lean/CongruentCapsules/CertThreeQuarters.olean
+526deba084741f4166243f4b0bc1aef2806a103412f2ee7bdfd27898a69033b5  .lake/build/lib/lean/CongruentCapsules/CertVerify.olean
+5f96c2217089cf96562518cb1f5dd75e5c659955ff76aa2b76a2543a7e3f469a  .lake/build/lib/lean/CongruentCapsules/CholeskyNat.olean
+4b947981bfbdafcbbd4b093bd74f67a08eeb7a2fec5f3781f10c93072c82a37c  .lake/build/lib/lean/CongruentCapsules/CongruentCohnElkies.olean
+5bce4e4a1e4f4bc3960aaff984b0c1f4f514b2d420b1ea2007ced14778075a1e  .lake/build/lib/lean/CongruentCapsules/Defs.olean
+bb5c8f1b82904edde9e91314b24b63e056ce8bdbf47f56fb1c88edd244cc0736  .lake/build/lib/lean/CongruentCapsules/Geometry.olean
+0ff42eafa294d18ddef543d3680c03b62a44178cd869d7a2745894d267a45b81  .lake/build/lib/lean/CongruentCapsules/HermiteFourier.olean
+0adfca666c34d4b87fd287319c1a45501da7190189c485ded0bfcc54597e2a20  .lake/build/lib/lean/CongruentCapsules/KernelFourier.olean
+b1ea9a9f1949d349d5e67495831be3322891e9e5b4931589a4241170c08bf729  .lake/build/lib/lean/CongruentCapsules/Main.olean
+93ce12fecfc0b183a0680b111b6469a90af319ec454305d14efde4506464d3d4  .lake/build/lib/lean/CongruentCapsules/PackingBound.olean
+2f78b970820951097d2ca11f60a2d87759de804955020b51bd00fb606a9d73ce  .lake/build/lib/lean/CongruentCapsules/Poly4SNat.olean
+94651718abc8565ab183e039bf5c7838c907c5b7317e5265ce9b8d659812c46a  .lake/build/lib/lean/Solution.olean
+=== RECEIPT_END_UTC: 2026-12-23T15:17:58Z ===

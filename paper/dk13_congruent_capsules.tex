@@ -1,0 +1,373 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Certified RP2 Harmonic-SDP Upper Bounds for Freely Rotating (Congruent) Three-Dimensional Spherocylinder Packings, Formally Verified in Lean 4},
+  pdfauthor={Anders Houlberg}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\RP}{\mathbb{R}P^2}
+\newcommand{\SE}{\mathrm{SE}(3)}
+\newcommand{\SO}{\mathrm{SO}(3)}
+\newcommand{\vol}{\operatorname{Vol}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\code}[1]{{\footnotesize\nolinkurl{#1}}}
+
+\title{\textbf{Certified $\RP$ Harmonic--SDP Upper Bounds for Freely Rotating (Congruent) Three-Dimensional Spherocylinder Packings, Formally Verified in Lean~4}}
+\author{Anders Houlberg\\
+\small Ainders Math Lab, Copenhagen \quad (ORCID: \href{https://orcid.org/0009-0001-5943-3957}{0009-0001-5943-3957})}
+\date{December 2026}
+
+\emergencystretch=1.5em
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish the first rigorous Fourier--semidefinite (Cohn--Elkies and de~Oliveira Filho--Vallentin) upper bounds on the three-dimensional \emph{congruent} (freely rotating) packing density $\delta_{\mathrm{cong}}(K_\alpha)$ of unit-diameter spherocylinders (capsules) $K_\alpha = B^3(1/2) + [-\tfrac{\alpha}{2} u, \tfrac{\alpha}{2} u]$ ($u \in S^2$) of finite aspect ratio $\alpha = L/D > 0$. Exploiting the $O(2) \times C_2$ axial symmetry of $K_\alpha$, orientations descend from $\SO$ to the real projective plane $\RP = S^2 / \{\pm 1\}$, spanned exclusively by even spherical harmonics $Y_{2\ell}^m$. We construct $O(3)$-invariant polynomial--Gaussian kernels $f(x; u, v) = Q(\|x\|^2, x{\cdot}u, x{\cdot}v, u{\cdot}v)\, e^{-a\|x\|^2}$ with rational square exponent $a = r_a^2 \in \Q_{>0}$, prove an exact algebraic differential-operator 3D Fourier transform in $\Q[t, b_1, b_2, \eta]$, enforce Fourier positive semidefiniteness via unnormalized integer solid spherical harmonics and Laguerre matrix sum-of-squares, and introduce an \emph{exact three-chart KKT semi-algebraic decomposition} of the non-overlapping exterior $\{d_{\mathrm{seg}}(x; u, v) \ge 1\}$ directly in the four scalar invariants $(s, p_1, p_2, \eta)$ with zero degree blowup, zero branch-and-bound, and zero interval arithmetic. At harmonic truncation $L = 2$ and radial degree $D = 5$, exact-rational certification proves
+\[
+\begin{aligned}
+\delta_{\mathrm{cong}}(K_{1/10}) &\le 0.815041565, & \delta_{\mathrm{cong}}(K_{1/4}) &\le 0.827274722, & \delta_{\mathrm{cong}}(K_{1/2}) &\le 0.857407338, \\
+\delta_{\mathrm{cong}}(K_{3/4})  &\le 0.886740869, & \delta_{\mathrm{cong}}(K_1)     &\le 0.906782621,
+\end{aligned}
+\]
+together with $\delta_{\mathrm{cong}}(K_{1/5}) \le 0.839023188$ already at $L = 1, D = 5$. Across all five aspect ratios $\alpha \in \{1/10, 1/5, 1/4, 1/2, 3/4\}$, these bounds strictly improve upon every prior rigorous congruent upper bound---including the Fejes~T\'oth--Kuperberg (1993) refined Blichfeldt bound, inscribed $k$-ball Kepler bounds, and classical Blichfeldt outer-parallel bounds (while Kusner's high-aspect-ratio bound is nontrivial only for $\alpha > 48.33$)---closing $7.9\%$ to $45.9\%$ of the open gap to the aligned HCP lower bound $\delta_{\mathrm{HCP}}(\alpha)$. At $\alpha = 1$, the $L = 2, D = 5$ bound documents the truncation crossover: it beats Blichfeldt ($0.950075$), $2$-ball Kepler ($0.925601$), and $\pi/\sqrt{12} \approx 0.906900$, while remaining $0.0073$ above Fejes~T\'oth--Kuperberg ($0.899463$). All five $L = 2, D = 5$ theorems are formally verified end-to-end in pure Lean~4 (\code{v4.36.0} + Mathlib) with zero \code{sorry}, zero \code{native_decide}, zero floating-point arithmetic, standard axioms only, and uninterrupted \code{leanchecker --fresh} replay, corroborated by bit-exact dual-compiler C++17 (Apple Clang, Clang ASan/UBSan, and GNU GCC~15) and zero-dependency Python exact-rational replays across all nine certified $(L \in \{1, 2\}, D = 5)$ instances.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Three-dimensional spherocylinders (capsules) are canonical axisymmetric convex bodies arising across discrete geometry, pharmaceutical tableting and encapsulation, colloidal rod suspensions, liquid-crystal phase theory, protein assemblies, and food and biopolymer dispersions~\cite{BolhuisFrenkel1997,Williams2003,TorquatoJiao2009}. For aspect ratio $\alpha = L/D \ge 0$, a unit-diameter ($D = 1$, radius $1/2$) spherocylinder centered at $x \in \R^3$ with unit axis direction $u \in S^2$ is the outer parallel body of a line segment of length $\alpha$:
+\begin{equation}\label{eq:krot}
+  K_\alpha(x, u) \;:=\; \Bigl\{y \in \R^3 \;:\; \exists\, t \in \bigl[-\tfrac{\alpha}{2},\, \tfrac{\alpha}{2}\bigr],\; \|y - (x + t u)\| \le \tfrac{1}{2}\Bigr\},
+\end{equation}
+which has Euclidean volume
+\begin{equation}\label{eq:vol}
+  \vol\bigl(K_\alpha(x, u)\bigr) \;=\; \frac{\pi}{6} + \frac{\pi}{4}\alpha \;=\; \frac{\pi(3\alpha + 2)}{12}.
+\end{equation}
+Because $K_\alpha(x, -u) = K_\alpha(x, u)$, the axis orientation lives naturally on the two-dimensional real projective plane $\RP = S^2 / \{\pm 1\}$.
+
+A collection $X \subset \R^3 \times S^2$ of placement--orientation pairs $(x, u)$ forms a \emph{congruent packing} of $K_\alpha$ if the open interiors $\operatorname{int}(K_\alpha(x, u))$ are pairwise disjoint (boundary contact is permitted). Its upper congruent packing density is
+\begin{equation}\label{eq:delta-cong}
+  \delta_{\mathrm{cong}}(K_\alpha) \;:=\; \sup_{X\text{ congruent packing}} \limsup_{R \to \infty} \frac{\vol\Bigl(\bigl(\bigcup_{(x,u)\in X} K_\alpha(x, u)\bigr) \cap B^3(0, R)\Bigr)}{\vol\bigl(B^3(0, R)\bigr)}.
+\end{equation}
+
+\subsection{Status of the Problem and Comparison with Prior Work}
+
+Whereas our companion work~\cite{HoulbergDK4c2026} established the first Fourier--SDP and pure Lean~4 upper bounds for \emph{translative} (parallel-axis) packings $\delta_T(K_\alpha)$ at $\alpha \in \{1/2, 1, 2, 4\}$, the freely rotating (congruent) problem $\delta_{\mathrm{cong}}(K_\alpha) \ge \delta_T(K_\alpha)$ is substantially harder:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Failure of translative bounds.} Neither affine invariance (which yielded the John inscribed-ellipsoid Hales bound for $\delta_T$) nor parallel Voronoi slicing ($\delta_{\mathrm{VorSlice}}(\alpha) < \pi/\sqrt{12}$) applies to congruent packings, because affine shear does not preserve congruence and non-parallel segments generate curved Voronoi bisectors.
+  \item \textbf{Best known lower bound.} Close-packed aligned crystals (HCP/FCC)~\cite{BolhuisFrenkel1997} achieve
+  \begin{equation}\label{eq:hcp}
+    \delta_{\mathrm{cong}}(K_\alpha) \;\ge\; \delta_{\mathrm{HCP}}(\alpha) \;:=\; \frac{\pi}{\sqrt{12}}\cdot \frac{3\alpha + 2}{3\alpha + \sqrt{6}},
+  \end{equation}
+  interpolating from Kepler's $\pi/\sqrt{18} \approx 0.740480$ at $\alpha = 0$~\cite{Hales2005,Hales2017} to $\pi/\sqrt{12} \approx 0.906900$ as $\alpha \to \infty$. Whether $\delta_{\mathrm{cong}}(K_\alpha) = \delta_{\mathrm{HCP}}(\alpha)$ is open for every $\alpha > 0$.
+  \item \textbf{Prior rigorous congruent upper bounds.} Prior to this work, rigorous upper bounds on $\delta_{\mathrm{cong}}(K_\alpha)$ at finite $\alpha > 0$ consisted of four classical families:
+  \begin{enumerate}[leftmargin=1.6em]
+    \item \emph{Inscribed $k$-equal-balls Kepler bound:} Fitting $k = \lfloor \alpha \rfloor + 1$ disjoint unit-diameter balls along the axis of $K_\alpha$ and invoking Hales' sphere-packing theorem~\cite{Hales2005,Hales2017} yields
+    \begin{equation}\label{eq:ball-bound}
+      \delta_{\mathrm{cong}}(K_\alpha) \;\le\; \delta_{\mathrm{ball}}(\alpha) \;:=\; \frac{1 + \frac{3}{2}\alpha}{k}\cdot \frac{\pi}{\sqrt{18}},
+    \end{equation}
+    which is nontrivial ($< 1$) for small $\alpha$ and near $\alpha = 1, 2$ (e.g.\ $0.851553$ at $\alpha = 1/10$, $0.925601$ at $\alpha = 1$, and $0.987307$ at $\alpha = 2$), but trivial ($> 1$) for $\alpha \in [1/4, 3/4]$ and for all $\alpha \ge 3$.
+    \item \emph{Classical Blichfeldt outer-parallel bound:} Placing Blichfeldt's quadratic gauge $w(r) = \max(1 - 2r^2, 0)$ at distance $r = \dist(y, S_i)$ from each core segment $S_i$ (whose nearest points $p_i(y) \in S_i$ satisfy $\|p_i - p_j\| \ge 1$) gives $\sum_i w(\dist(y, S_i)) \le 1$ everywhere~\cite{Blichfeldt1929}; integrating over $S_\alpha + B^3(1/\sqrt{2})$ yields
+    \begin{equation}\label{eq:blichfeldt}
+      \delta_{\mathrm{cong}}(K_\alpha) \;\le\; \delta_{\mathrm{Blich}}(\alpha) \;:=\; \frac{1 + \frac{3}{2}\alpha}{\frac{4\sqrt{2}}{5} + \frac{3}{2}\alpha}.
+    \end{equation}
+    \item \emph{Fejes~T\'oth--Kuperberg (1993) refined Blichfeldt bound:} Refining Blichfeldt's gauge in unit-radius scaling ($K_\alpha$ has radius~$1$ and core length $2\alpha$) to $g(r) = 1$ for $r \le 2-\sqrt{2}$, $g(r) = (2-r)^2/2$ for $2-\sqrt{2} \le r \le 1$, and $g(r) = 1 - r^2/2$ for $1 \le r \le \sqrt{2}$~\cite{FejesTothKuperberg1993} yields
+    \begin{equation}\label{eq:ftk}
+      \delta_{\mathrm{cong}}(K_\alpha) \;\le\; \delta_{\mathrm{FTK}}(\alpha) \;:=\; \frac{1 + \frac{3}{2}\alpha}{C_{\mathrm{ball}} + \frac{3}{2} C_{\mathrm{disk}} \alpha},
+    \end{equation}
+    where $C_{\mathrm{ball}} = \tfrac{25}{2} - 8\sqrt{2} \approx 1.186292$ and $C_{\mathrm{disk}} = \tfrac{29}{6} - \tfrac{8\sqrt{2}}{3} \approx 1.062097$. Equation~\eqref{eq:ftk} is the sharpest prior rigorous upper bound across $\alpha \in [1/5, 125]$, interpolates from $1/C_{\mathrm{ball}} \approx 0.842963$ ($\alpha = 0$) to $1/C_{\mathrm{disk}} = 6/(29 - 16\sqrt{2}) \approx 0.941533$ ($\alpha \to \infty$), and already lies below $\pi/\sqrt{12}$ for $\alpha < 1.37$.
+    \item \emph{Infinite-cylinder and high-aspect-ratio bounds:} Bezdek and Kuperberg \cite{BezdekKuperberg1990} proved that $\delta_{\mathrm{cong}}(C_\infty) = \pi/\sqrt{12} \approx 0.906900$ for \emph{infinite} cylinders. Kusner~\cite{Kusner2014} (Theorem~1) extended their slicing method to high-aspect-ratio finite cylinders, obtaining nontrivial bounds ($< 1$) for $\alpha > 48.33$ in diameter-scaled units, summarized by the asymptotic rule of thumb $\pi/\sqrt{12} + 5/\alpha$ (direct comparison of Theorem~1 with~\eqref{eq:ftk} places the crossover against $\delta_{\mathrm{FTK}}$ for capped cylinders at unit-radius length $t \approx 250.751$, i.e.\ $\alpha \approx 125.38$).
+  \end{enumerate}
+  \item \textbf{Harmonic SDP packing bounds.} Linear programming bounds for sphere packings were introduced by Cohn and Elkies~\cite{CohnElkies2003}. The general harmonic-analysis SDP framework on $\mathrm{SE}(n)$ for packings of \emph{congruent} copies of a convex body was introduced by de~Oliveira~Filho and Vallentin~\cite{deOliveiraFilhoVallentin2018}, alongside multi-radius sphere and spherical-cap SDP bounds~\cite{deLaat2014} and translative tetrahedral-symmetry bounds~\cite{Dostert2017}; congruent 3D polytopes were recently certified via facet collars and 6D branch-and-bound~\cite{HoulbergC22026}. No prior work obtained harmonic--SDP or formally verified upper bounds for freely rotating 3D spherocylinders.
+\end{itemize}
+
+\subsection{Main Theorem}
+
+\begin{theorem}[Certified Congruent 3D Spherocylinder Packing Upper Bounds]\label{thm:main}
+For unit-diameter 3D spherocylinders $K_\alpha$ of aspect ratio $\alpha \in \{1/10, 1/4, 1/2, 3/4, 1\}$, the supremum congruent packing density $\delta_{\mathrm{cong}}(K_\alpha)$ satisfies the formally verified upper bounds
+\begin{align*}
+  \delta_{\mathrm{cong}}(K_{1/10}) &\;\le\; \frac{815\,041\,565}{10^9} \;=\; 0.815041565, &
+  \delta_{\mathrm{cong}}(K_{1/4})  &\;\le\; \frac{827\,274\,722}{10^9} \;=\; 0.827274722, \\
+  \delta_{\mathrm{cong}}(K_{1/2})  &\;\le\; \frac{857\,407\,338}{10^9} \;=\; 0.857407338, &
+  \delta_{\mathrm{cong}}(K_{3/4})  &\;\le\; \frac{886\,740\,869}{10^9} \;=\; 0.886740869,
+\end{align*}
+and at the $L = 2, D = 5$ crossover aspect ratio $\alpha = 1$,
+\[
+  \delta_{\mathrm{cong}}(K_1) \;\le\; \frac{906\,782\,621}{10^9} \;=\; 0.906782621.
+\]
+All five inequalities are formally proved in pure Lean~4 (\code{v4.36.0} + Mathlib) via \code{CongruentCapsules.upper_bound_tenth}, \code{upper_bound_quarter}, \code{upper_bound_half}, \code{upper_bound_three_quarters}, and \code{upper_bound_one}.
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes all nine exact-rational certificates across harmonic truncations $L \in \{1, 2\}$ ($D = 5$) alongside every classical benchmark (all entries computed symbolically by \code{generate_table_metrics.py}).
+
+\begin{table}[t]
+\centering
+\caption{Certified congruent 3D capsule packing upper bounds $\delta_{\mathrm{cong}}(K_\alpha)$ ($D = 5$) compared against the HCP lower bound $\delta_{\mathrm{HCP}}$, inscribed $k$-ball Kepler bound $\delta_{\mathrm{ball}}$, classical Blichfeldt bound $\delta_{\mathrm{Blich}}$, and Fejes~T\'oth--Kuperberg (1993) refined Blichfeldt bound $\delta_{\mathrm{FTK}}$. Bold entries are formally verified end-to-end in pure Lean~4 (\code{v4.36.0} + Mathlib); all nine certificates are independently verified in exact rational arithmetic by C++17 (Clang, Clang ASan/UBSan, \& GCC~15) and Python. ``Gap vs.\ best'' measures the fraction of $[\delta_{\mathrm{HCP}},\, \min(\delta_{\mathrm{FTK}}, \delta_{\mathrm{ball}})]$ closed. At $\alpha = 1$, the $L = 2, D = 5$ bound exceeds $\delta_{\mathrm{FTK}} = 0.899463$ by $0.007320$ while beating $\delta_{\mathrm{ball}} = 0.925601$ ($20.13\%$ of gap) and $\delta_{\mathrm{Blich}} = 0.950075$ ($36.70\%$ of gap).}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$\alpha$ & $\delta_{\mathrm{HCP}}$ & $\delta_{\mathrm{ball}}$ & $\delta_{\mathrm{Blich}}$ & $\delta_{\mathrm{FTK}}$ & $L=1, D=5$ & \textbf{$L=2, D=5$ (Lean~4)} & Gap vs.\ best \\
+\midrule
+$1/10$ & $0.758639$ & $0.851553$ & $0.897476$ & $0.854633$ & $0.820719242$ & $\mathbf{0.815041565}$ & $39.30\%$ \\
+$1/5$  & $0.773224$ & $0.962625$ & $0.908220$ & $0.863833$ & $0.839023188$ & ---                    & $27.38\%$ \\
+$1/4$  & $0.779491$ & $>1$       & $0.912790$ & $0.867739$ & $0.840771996$ & $\mathbf{0.827274722}$ & $45.85\%$ \\
+$1/2$  & $0.803686$ & $>1$       & $0.930173$ & $0.882562$ & $0.865557670$ & $\mathbf{0.857407338}$ & $31.89\%$ \\
+$3/4$  & $0.820158$ & $>1$       & $0.941778$ & $0.892426$ & ---           & $\mathbf{0.886740869}$ & $7.87\%$  \\
+$1$    & $0.832096$ & $0.925601$ & $0.950075$ & $0.899463$ & ---           & $\mathbf{0.906782621}$ & ---       \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Congruent Cohn--Elkies Framework on \texorpdfstring{$\R^3 \times \RP$}{R3 x RP2}}
+
+\begin{theorem}[Congruent Cohn--Elkies Bound for Axisymmetric Bodies]\label{thm:ce-cong}
+Let $r_a > 0$, set $a = r_a^2 > 0$, and let $f(x; u, v) = Q(\|x\|^2, x{\cdot}u, x{\cdot}v, u{\cdot}v)\, e^{-a\|x\|^2}$ be an $O(3)$-invariant polynomial--Gaussian kernel that is even in $u \in S^2$, even in $v \in S^2$, and symmetric in $(u, v)$. Let $\widehat{f}(\xi; u, v) = (\pi/a)^{3/2} \widehat{Q}(w; u, v)\, e^{-\|w\|^2}$ ($w = \frac{\pi}{\sqrt{a}}\xi$) be its 3D spatial Fourier transform. Suppose:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \emph{(Fourier PSD)} For every $w \in \R^3$, every finite family $\{(r_i, u_i)\}_{i=1}^M \subset \R \times S^2$ satisfies $\sum_{i,j=1}^M r_i r_j \widehat{Q}(w; u_i, u_j) \ge 0$.
+  \item \emph{(DC Dominance)} For every finite family $\{u_i\}_{i=1}^M \subset S^2$, $\sum_{i,j=1}^M (\widehat{Q}(0; u_i, u_j) - 1) \ge 0$.
+  \item \emph{(Exterior Non-Positivity)} For all $(x, u, v) \in \R^3 \times S^2 \times S^2$ with $\min_{t_1, t_2 \in [-\alpha/2, \alpha/2]} \|x + t_2 v - t_1 u\|^2 \ge 1$, we have $Q(x; u, v) \le 0$.
+\end{enumerate}
+Then $Q(0; e_3, e_3) > 0$ and
+\begin{equation}\label{eq:ce-bound}
+  \delta_{\mathrm{cong}}(K_\alpha) \;\le\; \vol(K_\alpha)\cdot \left(\frac{a}{\pi}\right)^{3/2} Q(0; e_3, e_3) \;=\; \frac{(3\alpha + 2)\, r_a^3\, Q(0; e_3, e_3)}{12\sqrt{\pi}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By $-I \in O(3)$ and evenness in $u, v$, $f(-x; u, v) = f(-x; -u, -v) = f(x; u, v)$, so $f$ is even in $x$ and $\widehat{f}$ is real-valued. Given any finite subset $F \subset X$ of a congruent packing in a box $[-R, R]^3$ embedded in a periodic torus $(\R / 2M\Z)^3$ with $M = R + \alpha + 2$, 3D Poisson summation yields
+\[
+  \sum_{p, q \in F} \sum_{n \in \Z^3} f(p_1 - q_1 + 2Mn;\, p_2, q_2)
+  \;=\; \frac{1}{(2M)^3} \sum_{m \in \Z^3} \sum_{p, q \in F} \widehat{f}\!\left(\frac{m}{2M};\, p_2, q_2\right) \cos\!\Bigl(\frac{\pi m \cdot (p_1 - q_1)}{M}\Bigr).
+\]
+Every $m \ne 0$ term is nonnegative by applying Fourier PSD separately to $r_p = \cos(\pi m\cdot p_1/M)$ and $r_p = \sin(\pi m\cdot p_1/M)$; the $m = 0$ term is at least $|F|^2 (\pi/a)^{3/2} / (2M)^3$ by DC dominance. On the left-hand side, all $(p, q, n) \ne (p, p, 0)$ satisfy the segment-separation condition and contribute $\le 0$, leaving $|F|\, Q(0; e_3, e_3)$. Averaging over translates and letting $R \to \infty$ gives~\eqref{eq:ce-bound}. The complete formal proof appears in \code{CongruentCohnElkies.lean} and \code{PackingBound.lean}.
+\end{proof}
+
+\section{Exact Algebraic Fourier Transform and Rational \texorpdfstring{$\RP$}{RP2} Harmonics}
+
+\subsection{Differential-Operator 3D Fourier Transform in \texorpdfstring{$\Q[t, b_1, b_2, \eta]$}{Q[t, b1, b2, eta]}}
+
+Every $O(3)$-invariant, $u,v$-even, $(u \leftrightarrow v)$-symmetric polynomial $Q(x; u, v)$ of degree $\le 2D$ in $x$ and $\le 2L$ in $u, v$ is uniquely spanned by the symmetrized monomials
+\begin{equation}\label{eq:basis}
+  B_{k, i_1, i_2, j}(x; u, v) \;=\; \|x\|^{2k} \cdot \tfrac{1}{2}\bigl((x\cdot u)^{i_1}(x\cdot v)^{i_2} + (x\cdot u)^{i_2}(x\cdot v)^{i_1}\bigr)\cdot (u\cdot v)^j,
+\end{equation}
+with $0 \le i_1 \le i_2$, $i_1 \equiv i_2 \equiv j \pmod 2$, $i_2 + j \le 2L$, and $2k + i_1 + i_2 \le 2D$. This yields $N = 26$ basis polynomials at $(L, D) = (1, 5)$ and $N = 62$ at $(L, D) = (2, 5)$.
+
+Under the dimensionless Fourier variable $w = \frac{\pi}{\sqrt{a}}\xi$ with invariants $t = \|w\|^2$, $b_1 = w\cdot u$, $b_2 = w\cdot v$, $\eta = u\cdot v$, multiplying $g(x)$ by $x\cdot u$, $x\cdot v$, or $\|x\|^2$ in spatial coordinates corresponds in Fourier space to applying the exact algebraic operators
+\begin{align*}
+  \mathcal{D}_u(P) &= -2 b_1 P + 2 b_1 \partial_t P + \partial_{b_1} P + \eta\, \partial_{b_2} P, \\
+  \mathcal{D}_v(P) &= -2 b_2 P + 2 b_2 \partial_t P + \partial_{b_2} P + \eta\, \partial_{b_1} P, \\
+  \mathcal{D}_{r^2}(P) &= (4t - 6)P - 4\bigl(2t\,\partial_t + b_1\,\partial_{b_1} + b_2\,\partial_{b_2}\bigr)P + \Delta_w P,
+\end{align*}
+where each basis monomial $B_{k, i_1, i_2, j}$ receives the signed rational scale factor $(-1/(4a))^{k + (i_1 + i_2)/2} \in \Q \setminus \{0\}$ (reflecting the factor $i/(2\sqrt{a})$ per spatial coordinate). Because $a = r_a^2 \in \Q_{>0}$ is a rational square, all irrational factors $(\pi/a)^{3/2}$ cancel completely inside $\widehat{Q}$, leaving an exact rational $N \times N$ transform matrix $F \in \Q^{N \times N}$ formally proved in \code{KernelFourier.lean} (\code{fT_p4Ev}).
+
+\subsection{Unnormalized Integer Solid Spherical Harmonics and Laguerre Matrix SOS}
+
+By $O(3)$-invariance of $\widehat{Q}(w; u, v)$, we may rotate $w = \sqrt{t}\, e_3$ ($t \ge 0$), whereupon $b_1 = \sqrt{t}\, z_1$ and $b_2 = \sqrt{t}\, z_2$ ($z_1 = u_z$, $z_2 = v_z$). Even spherical harmonics on $\RP$ of degree $2\ell \le 2L$ decompose by azimuthal order $m \in \{0, 1, \dots, 2L\}$ into unnormalized integer solid harmonics $h_{\ell, m}^\sigma(u) \in \Z[u_x, u_y, u_z]$ ($\sigma \in \{c, s\}$, zero $\pi$, zero $\sqrt{\cdot}$):
+\begin{itemize}[leftmargin=1.8em,nosep]
+  \item $m = 0$: $h_{0,0}(u) = 1$, $h_{1,0}(u) = 3z_1^2 - 1$, $h_{2,0}(u) = 35z_1^4 - 30z_1^2 + 3$;
+  \item $m = 1$: $h_{1,1}^{c,s}(u) = z_1(u_x, u_y)$, $h_{2,1}^{c,s}(u) = z_1(7z_1^2 - 3)(u_x, u_y)$;
+  \item $m = 2$: $h_{1,2}^{c,s}(u) = (u_x^2 - u_y^2,\, 2u_x u_y)$, $h_{2,2}^{c,s}(u) = (7z_1^2 - 1)(u_x^2 - u_y^2,\, 2u_x u_y)$;
+  \item $m = 3$: $h_{2,3}^{c,s}(u) = z_1(u_x^3 - 3u_x u_y^2,\, 3u_x^2 u_y - u_y^3)$;
+  \item $m = 4$: $h_{2,4}^{c,s}(u) = (u_x^4 - 6u_x^2 u_y^2 + u_y^4,\, 4u_x u_y(u_x^2 - u_y^2))$.
+\end{itemize}
+Setting $c_\perp = \eta - z_1 z_2$ and $r_{12} = (1 - z_1^2)(1 - z_2^2)$, the symmetrized azimuthal sums $\tfrac{1}{2}\bigl(K^{(m)}_{\ell, \ell'} + K^{(m)}_{\ell', \ell}\bigr)$ for $\ell \le \ell'$, where $K^{(m)}_{\ell, \ell'}(z_1, z_2, \eta) = \sum_\sigma h_{\ell, m}^\sigma(u) h_{\ell', m}^\sigma(v)$, are pure integer polynomials in $(z_1, z_2, \eta)$ forming an invertible basis over $\Q$ of the $(u \leftrightarrow v)$-symmetric angular invariant space ($5 \times 5$ at $L = 1$, $14 \times 14$ at $L = 2$). Consequently, $\widehat{Q}(\sqrt{t}\, e_3; u, v)$ expands over $\Q$ into $2L + 1$ decoupled symmetric matrix polynomials $\widetilde{A}^{(m)}(t)$ of size $(L + 1 - \lceil m/2 \rceil)$ and degree $\le D$ in $t$. Representing each block in the Laguerre basis $L_r(2t)$ ($u_t = 2t \ge 0$),
+\begin{equation}\label{eq:fourier-sos}
+  \widetilde{A}^{(m)}(t) \;=\; \mathbf{v}_0(2t)^\top G^{(m,0)} \mathbf{v}_0(2t) + (2t)\,\mathbf{v}_1(2t)^\top G^{(m,1)} \mathbf{v}_1(2t),
+  \qquad G^{(m,0)}, G^{(m,1)} \succ 0,
+\end{equation}
+certifies Fourier PSD for all $w \in \R^3$, while $\widetilde{A}^{(0)}_{0,0}(0) \ge 1$ (with $\widetilde{A}^{(0)}_{0,\ell}(0) = 0$ for $\ell \ge 1$, automatic by $O(3)$-invariance at $t = 0$) certifies DC dominance $\widehat{Q}(0; u, v) - 1 \succeq 0$.
+
+\section{Exact Three-Chart KKT Decomposition of the Congruent Exterior}
+
+A major bottleneck in previous $\SE$ congruent packing bounds for 3D polyhedra~\cite{HoulbergC22026} is certifying non-positivity over a six-dimensional non-convex exterior via billions of interval branch-and-bound cells and facet collars. For spherocylinders $K_\alpha$, the segment-distance geometry admits a remarkable \emph{exact, zero-relaxation} algebraic reduction directly in the four scalar invariants $(v_s = \|x\|^2 - 1,\, p_1 = x\cdot u,\, p_2 = x\cdot v,\, \eta = u\cdot v)$.
+
+\begin{theorem}[Exact Three-Chart KKT Covering]\label{thm:3chart}
+Let $h = \alpha/2 \ge 0$ and let $(x, u, v) \in \R^3 \times S^2 \times S^2$ satisfy $\|x + t_2 v - t_1 u\|^2 \ge 1$ for all $t_1, t_2 \in [-h, h]$. After applying one of the eight symmetries $(u \mapsto \pm u,\, v \mapsto \pm v,\, u \leftrightarrow v)$---all of which preserve $Q(x; u, v)$---the invariants $(v_s, p_1, p_2, \eta)$ with $v_s = \|x\|^2 - 1$ satisfy at least one of three semi-algebraic charts, all subject to the Gram minors $g_e := 1 - \eta^2 \ge 0$, $g_{s_1} := 1 + v_s - p_1^2 \ge 0$, $g_{s_2} := 1 + v_s - p_2^2 \ge 0$, and $g_{\mathrm{gram}} := (1 + v_s)(1 - \eta^2) - (p_1^2 + p_2^2 - 2\eta p_1 p_2) \ge 0$:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Chart~1 (Interior--Interior):}
+  \[
+    v_s \ge 0, \quad g_{1a} := v_s - p_1^2 \ge 0, \quad g_{1b} := v_s - p_2^2 \ge 0,
+  \]
+  \[
+    g_1 := v_s(1 - \eta^2) - (p_1^2 + p_2^2 - 2\eta p_1 p_2) \ge 0.
+  \]
+  \item \textbf{Chart~2 (Endpoint--Interior):}
+  \[
+    g_{2a} := v_s - 2h p_1 + h^2 - (h\eta - p_2)^2 \ge 0, \qquad g_{2b} := p_1 - \eta p_2 - h(1 - \eta^2) \ge 0.
+  \]
+  \item \textbf{Chart~3 (Endpoint--Endpoint):}
+  \[
+    g_{3a} := v_s - 2h(p_1 + p_2) + 2h^2(1 + \eta) \ge 0,
+  \]
+  \[
+    g_{3b} := p_1 - h(1 + \eta) \ge 0, \qquad g_{3c} := p_2 - h(1 + \eta) \ge 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $[-h, h]^2$ is compact, the convex quadratic $q(t_1, t_2) = \|x + t_2 v - t_1 u\|^2$ attains a global minimum at some $(t_1^*, t_2^*) \in [-h, h]^2$. Set $w := x + t_2^* v - t_1^* u$, so $\|w\|^2 \ge 1$. First-order KKT optimality on $[-h, h]^2$ yields three cases:
+\begin{itemize}[leftmargin=1.6em]
+  \item If $|t_1^*| < h$ and $|t_2^*| < h$, then $w \perp u$ and $w \perp v$. Hence $x = (t_1^* u - t_2^* v) + w$ gives $\|x\|^2 - p_1^2 = \|w\|^2 + (t_2^*)^2(1-\eta^2) \ge 1$, symmetrically $\|x\|^2 - p_2^2 \ge 1$, and $(1-\eta^2)(\|x\|^2 - 1) - (p_1^2 + p_2^2 - 2\eta p_1 p_2) = (1-\eta^2)(\|w\|^2 - 1) \ge 0$, yielding Chart~1.
+  \item If one coordinate lies on the boundary and the other is interior (or after swapping $u \leftrightarrow v$ and flipping signs so $t_1^* = h$, $|t_2^*| < h$), then $w \cdot v = 0$ and $w \cdot u \ge 0$. From $p_2 = x\cdot v = h\eta - t_2^*$ we eliminate $t_2^* = h\eta - p_2$ \emph{without denominators}, giving $w \cdot u = p_1 - \eta p_2 - h(1 - \eta^2) = g_{2b} \ge 0$ and $\|w\|^2 - 1 = \|x - h u\|^2 - (t_2^*)^2 - 1 = g_{2a} \ge 0$, yielding Chart~2.
+  \item If $|t_1^*| = h$ and $|t_2^*| = h$, sign flips on $u$ and $v$ place $(t_1^*, t_2^*) = (h, -h)$, so $w = x - h(u+v)$ satisfies $w\cdot u = g_{3b} \ge 0$, $w\cdot v = g_{3c} \ge 0$, and $\|w\|^2 - 1 = g_{3a} \ge 0$, yielding Chart~3.
+\end{itemize}
+The forward covering direction needed for the packing bound is proved in \code{Geometry.lean} (\code{three_chart_covering}). Conversely, every point in Charts~1--3 satisfies $\min_{[-h, h]^2} q(t_1, t_2) \ge 1$, showing that the three charts introduce zero relaxation loss.
+\end{proof}
+
+Crucially, every defining inequality in Charts~1--3 is \emph{linear} in $v_s$ and has weighted degree $\le 2$ under $(\mathrm{wt}(v_s), \mathrm{wt}(p_1), \mathrm{wt}(p_2), \mathrm{wt}(\eta)) = (2, 1, 1, 0)$ and $\eta$-degree $\le 2$, matching $-Q(1+v_s, p_1, p_2, \eta)$ with zero degree blowup. In our Putinar SOS certificates we use the nonnegative preordering multipliers:
+\begin{itemize}[leftmargin=1.8em,nosep]
+  \item \textbf{Chart~1} (under $D_4$ symmetrization of order~$8$): $\{1,\, g_1,\, v_s,\, g_e,\, g_{1a}\}$ (with $g_{1b}$ generated by $p_1 \leftrightarrow p_2$);
+  \item \textbf{Chart~2} (under $\Z_2$ symmetry $(p_2, \eta) \mapsto (-p_2, -\eta)$): $\{1,\, g_{2a},\, g_{2b},\, g_{\mathrm{gram}},\, g_e,\, g_{s_1},\, g_{s_2}\}$ at $L = 1$ ($14$ blocks), augmented at $L = 2$ by the product $g_{2a} g_{2b}$ of weighted degree~$3$ and $\eta$-degree~$4$ ($16$ blocks);
+  \item \textbf{Chart~3} (under $\Z_2$ swap $p_1 \leftrightarrow p_2$): $\{1,\, g_{3a},\, g_{3b} g_{3c},\, g_{\mathrm{gram}},\, g_e,\, g_{3b},\, g_{s_1}\}$ (with $g_{3c}$ and $g_{s_2}$ generated by swap).
+\end{itemize}
+Symmetry reduction block-diagonalizes every Putinar Gram matrix to maximum block dimension $44$ at $L = 1$ and $66$ at $L = 2$. Including the $2 \times 2$ Gram principal minors $g_{s_1}, g_{s_2}$ in Charts~2 and~3 seals the collinear degeneracy $\eta = \pm 1$ and yields strictly positive Stage~2 numerical solver-coordinate slack ($t_{\mathrm{slack}} \ge 1.80 \times 10^{-7}$ for the eight $\alpha \le 3/4$ runs, and $3.77 \times 10^{-8}$ at $\alpha = 1$ under tighter backoff $\beta = 1.8 \times 10^{-4}$), facilitating exact-rational rounding; rigorous positive definiteness of every archived Gram block is subsequently certified independently in exact integer arithmetic by \code{CholeskyNat}.
+
+\section{Exact Rational Certification and Pure Lean~4 Verification}
+
+\subsection{Two-Stage Interior-Point SDP, Exact-\texorpdfstring{$\Q$}{Q} Projection, and \texorpdfstring{\code{CholeskyNat}}{CholeskyNat}}
+
+Whereas verification of the nine archived exact-rational certificates is completely deterministic in Lean~4, C++17, and Python, numerical certificate discovery is untrusted and depends on floating-point interior-point iterates and block preconditioning. Each certificate uses rational Gaussian width $r_a = 3/2$ ($a = 9/4$), except the $L = 1$ instance at $\alpha = 1/10$ which uses $r_a = 5/3$ ($a = 25/9$), and is generated via \code{certify_suite.py} ($L = 1$) and \code{certify_L2_scaled.py} ($L = 2$) in three stages (the four archived $L = 1$ certificates were discovered prior to introducing solid-harmonic diagonal scaling for $L = 2$; re-running the unified scaled script produces valid exact-rational certificates within $3\times 10^{-7}$ of the archived $L = 1$ bounds):
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Stage~1 \& Stage~2 SDP (\code{Clarabel}):} We solve the symmetry-reduced Fourier--Putinar SDP with Clarabel~\cite{Clarabel2024} (Laguerre spatial preconditioning and solid-harmonic scaling) to obtain the optimal bound $p_{0,\mathrm{opt}}$, then maximize a numerical Stage~2 solver-coordinate margin $t_{\mathrm{slack}} > 0$ subject to $\widetilde{G}_b - t_{\mathrm{slack}} I \succeq 0$ for every preconditioned PSD block $b$ and $Q(0; e_3, e_3) \le (1 + \beta) p_{0,\mathrm{opt}}$ ($\beta = 5\times 10^{-4}$ at $L = 1$, $\beta = 10^{-3}$ at $L = 2$ for $\alpha \le 3/4$, and $\beta = 1.8\times 10^{-4}$ at $\alpha = 1$).
+  \item \textbf{Exact-$\Q$ Residual Absorption:} We round $Q$'s coefficients and Gram blocks to dyadic rationals ($40$--$46$ bits), enforce exact DC normalization $\widetilde{A}^{(0)}_{0,0}(0) = 1$, and absorb every chart's exact rational polynomial residual into QR-pivoted independent Gram entries via exact Gaussian elimination over $\Q$, guaranteeing \emph{identically zero} polynomial residual in all Fourier channels and all three exterior charts.
+  \item \textbf{Exact Integer \code{CholeskyNat} PSD Witness:} Every exact rational Gram matrix $G = \frac{1}{D_G} W$ ($D_G \in \Z_{>0}$, $W = W^\top \in \Z^{m \times m}$) is certified strictly positive definite purely in integer arithmetic by computing an integer Cholesky factor $R$ of $S^2(W - \tfrac{1}{2}\lambda_{\min}(W) I)$ ($S = 2^b$) and checking strict diagonal dominance of the exact integer residual $E = S^2 W - R^\top R$:
+  \[
+    E_{ii} \;>\; \sum_{j \ne i} |E_{ij}| \qquad \forall\, i \in \{0, \dots, m - 1\}.
+  \]
+  All $534$ PSD blocks across the nine JSON certificates ($56$ per $L = 1$ certificate, $62$ per $L = 2$ certificate) pass with minimum diagonal-dominance margin $\min_i (E_{ii} - \sum_{j\ne i}|E_{ij}|)/E_{ii} > 0.9999992$.
+\end{enumerate}
+
+\subsection{Pure Lean~4 (\texorpdfstring{\texttt{v4.36.0}}{v4.36.0} + Mathlib) Architecture and Multi-Verifier Parity}
+
+The entire proof chain from the Lebesgue-measure definition of $\delta_{\mathrm{cong}}(K_\alpha)$ to Theorem~\ref{thm:main} is formalized in pure Lean~4 (\code{v4.36.0} + Mathlib) under \code{CongruentCapsules/}:
+\begin{itemize}[leftmargin=1.8em,nosep]
+  \item \code{Defs.lean} \& \code{Challenge.lean}: Verbatim definitions of \code{KRot}, \code{CongruentPacking}, \code{upperDensityCong}, and \code{deltaCong}. \code{Solution.lean} does not import \code{Challenge.lean}.
+  \item \code{Geometry.lean}: Proofs of \code{volume_KRot}, \code{segment_dist_of_disjoint}, and Theorem~\ref{thm:3chart} (\code{three_chart_covering}).
+  \item \code{HermiteFourier.lean} \& \code{KernelFourier.lean}: 1D Hermite--Gaussian Fourier transform, decay and summability bounds, and the exact 3D differential-operator Fourier transform (\code{fT_p4Ev}).
+  \item \code{CongruentCohnElkies.lean} \& \code{PackingBound.lean}: Congruent 3D Poisson summation (\code{cohn_elkies_congruent}) and box-to-ball density theorem (\code{deltaCong_le_of_kernel}).
+  \item \code{CholeskyNat.lean}, \code{Poly4SNat.lean}, \& \code{CertVerify.lean}: Pure GMP-\code{Nat} signed-natural (\code{SNat}) upper-triangular two-sided Cholesky diagonal-dominance checker ($S^2 W - C R R^\top$ with compact $\le 36$-bit factors avoiding low-64-bit kernel literal hash collisions) and 4-variable polynomial identity engine, rational solid-harmonic Fourier PSD theorem (\code{kerSum_psd}), and master theorem \code{deltaCong_le_of_cert} discharging the final bound against Mathlib's \code{Real.pi_gt_d20}.
+  \item \code{CertTenth.lean}, \code{CertQuarter.lean}, \code{CertHalf.lean}, \code{CertThreeQuarters.lean}, \code{CertOne.lean}, \code{Main.lean}, \& \code{Solution.lean}: The five $L = 2, D = 5$ certificates proving Theorem~\ref{thm:main}.
+\end{itemize}
+
+Independent multi-verifier replays confirm every certificate:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Pure Lean~4 Kernel (\code{v4.36.0} + Mathlib):} In one uninterrupted verification run logged in \code{lean_verification_receipt.log} with bound \code{.olean} SHA-256 digests, \code{lake --wfail build} on \code{CongruentCapsules} and \code{Solution} ($6563$ jobs; \code{CertThreeQuarters} compiles in $78\,\mathrm{s}$), \code{AxiomAudit.lean}, \code{audit_lean_gates.py} ($17$ files, verbatim \code{Challenge}--\code{Defs}--\code{Main} match), \code{test_lean_tamper.py} ($2/2$ positive accepted, $12/12$ negative rejected by kernel \code{decide +kernel}), and \code{leanchecker --fresh Solution} ($742\,\mathrm{s}$, exit~$0$) all pass with zero warnings, zero \code{sorry} (outside \code{Challenge.lean}), zero \code{native_decide}, and standard axioms \code{[propext, Classical.choice, Quot.sound]} only.
+  \item \textbf{Dual-Compiler Standalone C++17 Verifier (\code{verify_congruent_capsules_cpp.cpp}):} Zero-dependency base-$10^9$ arbitrary-precision integer C++17 verifier compiled with \code{-O2 -std=c++17 -Wall -Wextra -Werror} under Apple Clang, Clang ASan/UBSan (\code{verify_cpp_asan_ubsan.log}), and GNU GCC~15.2.0 passes all $9/9$ certificates ($534/534$ PSD blocks total) with bit-exact three-way deterministic parity (combined digest \code{0xa67a29f97018db2f}) and rejects $23/23$ targeted negative-control mutations.
+  \item \textbf{Zero-Dependency Python Exact-Rational Verifier (\code{verify_exact_q_independent.py}):} Executed under \code{python3 -O} using only Python stdlib \code{fractions.Fraction}, independently verifies all $9/9$ certificates with identically zero residual and rejects $6/6$ negative-control mutations.
+\end{enumerate}
+
+\section{Discussion and Open Directions}
+
+The exact three-chart KKT Putinar SOS framework strictly beats every prior rigorous congruent upper bound---including the Fejes~T\'oth--Kuperberg (1993) refined Blichfeldt bound---across $\alpha \in \{1/10, 1/5, 1/4, 1/2, 3/4\}$, closing $7.9\%$ to $45.9\%$ of the open gap to the aligned HCP crystal density, while establishing the $L = 2, D = 5$ truncation crossover at $\alpha = 1$ ($0.906783$ vs.\ $\delta_{\mathrm{FTK}}(1) = 0.899463$). Extending the harmonic truncation to $L \ge 3$ and $D \ge 6$ (to push the harmonic--SDP frontier beyond $\delta_{\mathrm{FTK}}$ at $\alpha = 1$ and larger aspect ratios), as well as adapting the exact algebraic-chart paradigm to axisymmetric ellipsoids and oblate spheroids, are natural directions for future work.
+
+\begin{thebibliography}{13}
+
+\bibitem{BezdekKuperberg1990}
+A.~Bezdek and W.~Kuperberg,
+\emph{Maximum density space packing with congruent circular cylinders of infinite length},
+Mathematika \textbf{37} (1990), no.~1, 74--80.
+
+\bibitem{Blichfeldt1929}
+H.~F.~Blichfeldt,
+\emph{The minimum value of quadratic forms, and the closest packing of spheres},
+Math.\ Ann.\ \textbf{101} (1929), 605--608.
+
+\bibitem{BolhuisFrenkel1997}
+P.~Bolhuis and D.~Frenkel,
+\emph{Tracing the phase boundaries of hard spherocylinders},
+J.~Chem.\ Phys.\ \textbf{106} (1997), no.~2, 666--687.
+
+\bibitem{CohnElkies2003}
+H.~Cohn and N.~Elkies,
+\emph{New upper bounds on sphere packings~I},
+Ann.\ of Math.\ (2) \textbf{157} (2003), no.~2, 689--714.
+
+\bibitem{deLaat2014}
+D.~de~Laat, F.~M.~de~Oliveira~Filho, and F.~Vallentin,
+\emph{Upper bounds for packings of spheres of several radii},
+Forum Math.\ Sigma \textbf{2} (2014), e23.
+
+\bibitem{deOliveiraFilhoVallentin2018}
+F.~M.~de~Oliveira~Filho and F.~Vallentin,
+\emph{Computing upper bounds for the packing density of congruent copies of a convex body},
+in \emph{New Trends in Intuitive Geometry}, Bolyai Soc.\ Math.\ Stud., vol.~27, Springer, Berlin, 2018, pp.~155--188 (arXiv:1308.4893).
+
+\bibitem{Dostert2017}
+M.~Dostert, C.~Guzm\'an, F.~M.~de~Oliveira~Filho, and F.~Vallentin,
+\emph{New upper bounds for the density of translative packings of three-dimensional convex bodies with tetrahedral symmetry},
+Discrete Comput.\ Geom.\ \textbf{58} (2017), no.~2, 449--481.
+
+\bibitem{FejesTothKuperberg1993}
+G.~Fejes~T\'oth and W.~Kuperberg,
+\emph{Blichfeldt's density bound revisited},
+Math.\ Ann.\ \textbf{295} (1993), no.~1, 721--727.
+
+\bibitem{Clarabel2024}
+P.~J.~Goulart and Y.~Chen,
+\emph{Clarabel: An interior-point solver for conic programs with quadratic objectives},
+arXiv:2405.12762 (2024).
+
+\bibitem{Hales2005}
+T.~C.~Hales,
+\emph{A proof of the Kepler conjecture},
+Ann.\ of Math.\ (2) \textbf{162} (2005), no.~3, 1065--1185.
+
+\bibitem{Hales2017}
+T.~C.~Hales et al.,
+\emph{A formal proof of the Kepler conjecture},
+Forum Math.\ Pi \textbf{5} (2017), e2.
+
+\bibitem{HoulbergC22026}
+A.~Houlberg,
+\emph{Zero-inflation facet collars and exact syzygy-reduced $\SE$ harmonic certification for three-dimensional polytope packing},
+aiXiv:2612.08520 (2026), DOI: \code{10.5281/zenodo.25523450}.
+
+\bibitem{HoulbergDK4c2026}
+A.~Houlberg,
+\emph{Certified spectral upper bounds for three-dimensional spherocylinder (capsule) translative packings, formally verified in Lean~4},
+aiXiv:2612.08539 (2026), DOI: \code{10.5281/zenodo.25542732}.
+
+\bibitem{Kusner2014}
+W.~Kusner,
+\emph{Upper bounds on packing density for circular cylinders with high aspect ratio},
+Discrete Comput.\ Geom.\ \textbf{51} (2014), no.~4, 964--978 (arXiv:1309.6996).
+
+\bibitem{TorquatoJiao2009}
+S.~Torquato and Y.~Jiao,
+\emph{Dense packings of the Platonic and Archimedean solids},
+Nature \textbf{460} (2009), 876--879.
+
+\bibitem{Williams2003}
+S.~R.~Williams and A.~P.~Philipse,
+\emph{Random packings of spheres and spherocylinders simulated by mechanical contraction},
+Phys.\ Rev.\ E \textbf{67} (2003), 051301.
+
+\end{thebibliography}
+
+\end{document}
