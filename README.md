@@ -98,3 +98,7 @@ Produces bit-exact `dk13_congruent_capsules.pdf` (`SHA-256: d30148bd4ba74136e540
 ## License
 
 The `v1.0.0` release software, exact-rational witness data, verification scripts, and Lean 4 formalization are released under the **MIT License** (see root [`LICENSE`](LICENSE)); the companion manuscript text and tables (`paper/dk13_congruent_capsules.pdf` / `.tex`) are licensed under **CC BY 4.0**. *(The historical `lean_repo/LICENSE` and `lean_repo/CITATION.cff` files are preserved unmodified solely to maintain 53/53 bit-exact SHA-256 parity with the frozen RC1 manifest `SHA256SUMS.txt`; the root MIT `LICENSE` and `CITATION.cff` govern the `v1.0.0` release.)*
+
+## AI-Assisted Research & Verification Disclosure
+
+This work was conducted by **Anders Houlberg** (Research Lead, Ainders Math Lab, Copenhagen, Denmark) using Ainders Math Lab's AI-assisted mathematical research and formal-verification workflow, covering literature analysis, search-heuristic engineering, formalization, code synthesis, and independent multi-model adversarial review. Every mathematical claim and certificate in this repository is independently machine-checked by formal proof kernels and/or deterministic external verifiers, and the human author takes full responsibility for the release.
